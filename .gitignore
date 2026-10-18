@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+*.local
+*.log
+
+# Environment files (keep the documented example)
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
