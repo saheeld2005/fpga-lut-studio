@@ -1,6 +1,6 @@
 // Per-route <title>, description, canonical and Open Graph tags (runtime counterpart of build/seoPages.ts).
 
-import type { RouteDef } from '../routes/registry'
+import { canonicalPath, type RouteDef } from '../routes/registry'
 
 export function siteUrl(): string {
   return (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/+$/, '')
@@ -27,7 +27,7 @@ function upsertCanonical(href: string): void {
 }
 
 export function applySeoMeta(def: RouteDef): void {
-  const url = siteUrl() + def.path
+  const url = siteUrl() + canonicalPath(def.path)
   document.title = def.title
   upsertMeta('name', 'description', def.description)
   upsertMeta('property', 'og:type', 'website')

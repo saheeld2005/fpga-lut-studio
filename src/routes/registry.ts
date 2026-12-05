@@ -91,6 +91,14 @@ export const ROUTE_ALIASES: Readonly<Record<string, string>> = {
   '/q-format-quantizer': '/fixed-point-q-format-calculator',
 }
 
+/**
+ * Public URL path for canonical / og:url / sitemap. Each route is built as `route/index.html`, which
+ * static hosts (e.g. Netlify) serve at `/route/` and 301-redirect `/route` to, so use the slash form.
+ */
+export function canonicalPath(path: string): string {
+  return path.endsWith('/') ? path : `${path}/`
+}
+
 export function routeByName(name: unknown): RouteDef {
   return ROUTES.find((r) => r.name === name) ?? ROUTES[0]
 }

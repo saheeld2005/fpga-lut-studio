@@ -5,14 +5,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { ROUTES, type RouteDef } from '../src/routes/registry'
+import { ROUTES, canonicalPath, type RouteDef } from '../src/routes/registry'
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 export function renderRouteHtml(template: string, def: RouteDef, siteUrl: string): string {
-  const url = siteUrl ? `${siteUrl}${def.path}` : ''
+  const url = siteUrl ? `${siteUrl}${canonicalPath(def.path)}` : ''
   const head = [
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(def.title)}" />`,
@@ -33,7 +33,7 @@ export function renderRouteHtml(template: string, def: RouteDef, siteUrl: string
 }
 
 function sitemap(siteUrl: string): string {
-  const urls = ROUTES.map((r) => `  <url><loc>${esc(siteUrl + r.path)}</loc></url>`).join('\n')
+  const urls = ROUTES.map((r) => `  <url><loc>${esc(siteUrl + canonicalPath(r.path))}</loc></url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
 
