@@ -13,7 +13,7 @@ export const ROUTE_CONTENT: Readonly<Record<string, readonly ArticleSection[]>> 
       heading: 'What this tool does',
       paragraphs: [
         'FPGA LUT Studio generates fixed-point lookup tables and ROM initialization files. Pick a waveform, a custom formula or your own CSV samples, choose the table depth, word width and Qm.n format, and the tool quantizes every sample with the rounding and overflow behaviour you select.',
-        'It then shows what quantization did: the ideal and quantized waveforms, the error in LSBs, the FFT spectrum, and the SQNR, ENOB and SFDR figures. Every address can be inspected as a real value, an integer, hex and binary. Everything runs in your browser; nothing is uploaded.',
+        'It then shows what quantization did: the ideal and quantized waveforms, the error in LSBs, the FFT spectrum, and the SQNR, ENOB and SFDR figures. Every address can be inspected as a real value, an integer, hex and binary. All processing runs in your browser; your formulas, samples and tables are never uploaded.',
       ],
     },
     {

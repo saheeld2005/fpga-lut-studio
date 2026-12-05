@@ -30,7 +30,7 @@ export const ROUTES: readonly RouteDef[] = [
       'Generate fixed-point lookup tables and ROM init files in your browser: sine/DDS, FIR, tanh or custom formula to .coe, .mif, .mem, Verilog or C, with SQNR/SFDR analysis.',
     h1: 'Fixed-Point LUT & ROM Generator',
     intro:
-      'Design a lookup table, watch its quantization error and spectrum update live, and export hardware-ready init files. Free, no sign-up, and nothing leaves your browser.',
+      'Design a lookup table, watch its quantization error and spectrum update live, and export hardware-ready init files. Free, no sign-up, and your data never leaves your browser.',
     preset: {},
     exporter: 'coe',
   },

@@ -4,7 +4,7 @@
 
 A browser tool for FPGA/RTL engineers, embedded DSP developers and students. It generates fixed-point lookup tables, shows what quantization does to them (SQNR, ENOB, SFDR, error and spectrum), and exports ready-to-use ROM initialization files.
 
-Everything runs on the client: there is no backend, no sign-up and no uploads. The page opens on a live **256 × 16-bit signed Q1.15 sine DDS LUT**, so the charts, metrics and `.coe` output work straight away.
+Everything runs on the client: there is no backend, no sign-up, no cookies, and your formulas, samples and tables are never uploaded. The page opens on a live **256 × 16-bit signed Q1.15 sine DDS LUT**, so the charts, metrics and `.coe` output work straight away.
 
 ---
 
@@ -220,6 +220,11 @@ docs/FORMAT_SPECS.md   the hardware-format contract
   - URL-codec round trips, including byte-identical exports from a shared link
   - route registry and build-plugin output
   - engine-purity and file-size checks
+- **HDL simulation and synthesis (`npm run test:hdl`):**
+  - exports four tables (16-bit signed BRAM, 12-bit unsigned LUT, 32-bit wraparound edge cases, 8-bit truncation with saturation) through the real Verilog and `.mem` exporters
+  - simulates each with Icarus Verilog, checking at every address that the ROM module and the `$readmemh`-loaded `.mem` both match the engine's integer codes, which are written as plain decimals so they bypass all hex and masking code
+  - synthesizes each ROM with Yosys
+- **CI:** GitHub Actions runs typecheck, unit tests, a production build and the HDL simulation and synthesis on every push and pull request.
 - **Type checking:** `vue-tsc` strict mode for both the app and the Node/build code.
 - **Accessibility:** axe-core WCAG 2.1 AA + best-practice audit, with 0 violations on every page, the CSV panel and the formula-error state.
 - **Performance:** about 84 KB gzipped JS. The first chart renders about 170 ms after navigation on a warm server. A 65,536-word recompute (pipeline, FFT, export and charts) is a single ~190 ms task.
@@ -231,6 +236,7 @@ docs/FORMAT_SPECS.md   the hardware-format contract
 npm install
 npm run dev          # Vite dev server on http://localhost:5173
 npm run test:unit    # Vitest
+npm run test:hdl     # simulate + synthesize exported ROMs (needs iverilog, optional yosys; uses WSL on Windows)
 npm run typecheck    # vue-tsc (app + node configs)
 npm run build        # typecheck + production build into dist/
 npm run preview      # serve dist/ locally
@@ -248,6 +254,9 @@ The site is hosted on **Netlify** (free plan) and redeploys on every push to `ma
 | Publish directory | `dist` |
 | `VITE_SITE_URL` | `https://fpga-lut-studio.netlify.app`: used for canonical URLs, `og:url` and `sitemap.xml` (see `.env.example`) |
 | `NODE_VERSION` | `22` |
+| `VITE_CF_ANALYTICS_TOKEN` | Cloudflare Web Analytics token: adds a cookieless beacon that counts anonymous page views only. Unset means no analytics script. |
+
+`VITE_SITE_URL` and `VITE_CF_ANALYTICS_TOKEN` are committed in `.env.production` (both are public values that appear in the served HTML), so Netlify needs no extra configuration; a host environment variable with the same name overrides them. If you fork this repo, change or delete them there.
 
 Every page has a real HTML file, so no SPA catch-all rule is needed. Unknown URLs get `404.html` with a genuine 404 status, and the app then sends the visitor to the home page. The generated `_redirects` only holds the alias 301s, which Netlify and Cloudflare Pages both understand. On other static hosts, recreate those two redirects in the host's own config.
 
@@ -255,7 +264,8 @@ Every page has a real HTML file, so no SPA catch-all rule is needed. Unknown URL
 
 - VHDL ROM export (the exporter registry makes it a single new file).
 - Moving the pipeline into a Web Worker for very large tables while typing.
-- A CI workflow (typecheck, tests, build) and a pinned Node version in the repo.
+- Loading the exports in Vivado and Quartus themselves (they are currently checked against the format spec, Icarus Verilog and Yosys).
+- A quarter-wave sine table option (store 0–90° and rebuild the rest from symmetry).
 - Depth is limited to powers of two except for CSV; the FFT zero-pads other lengths.
 
 ## License

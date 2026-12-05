@@ -34,7 +34,7 @@ function apply(): void {
   <Panel title="CSV import">
     <p class="mb-2 text-xs text-slate-400">
       Paste numbers separated by commas, spaces or newlines (max {{ fmtInt(MAX_DEPTH) }}). Lines starting with
-      <code>#</code> or <code>//</code> are ignored. Nothing leaves your browser.
+      <code>#</code> or <code>//</code> are ignored. Your samples never leave your browser.
     </p>
     <label :for="id" class="sr-only">CSV samples</label>
     <textarea

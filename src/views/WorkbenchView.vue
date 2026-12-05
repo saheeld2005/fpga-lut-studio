@@ -117,7 +117,7 @@ async function share(): Promise<void> {
       </RouterLink>
     </nav>
     <p class="mt-2">
-      Runs entirely in your browser. No uploads, no accounts. Configurations are saved locally and in the page URL.
+      Runs entirely in your browser: no uploads, no accounts, no cookies. Only anonymous page views are counted. Configurations are saved locally and in the page URL.
     </p>
   </footer>
 </template>
