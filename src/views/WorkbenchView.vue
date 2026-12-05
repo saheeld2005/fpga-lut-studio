@@ -3,6 +3,7 @@
 // URL + localStorage in sync. Precedence: DEFAULT ← localStorage (home, clean URL only) ← route preset ← URL.
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import RouteArticle from '../components/layout/RouteArticle.vue'
 import WorkbenchLayout from '../components/layout/WorkbenchLayout.vue'
 import { useLutStore } from '../composables/useLutStore'
 import { applySeoMeta } from '../composables/useSeoMeta'
@@ -10,11 +11,13 @@ import { loadLocalState, useUrlSync } from '../composables/useUrlSync'
 import { normalizeConfig } from '../engine/config'
 import { EXPORTERS } from '../engine/export'
 import { applyPatch, decodeShare, sanitizeExportOptions, type ShareState } from '../engine/state/urlCodec'
+import { contentFor } from '../routes/content'
 import { ROUTES, routeByName } from '../routes/registry'
 import { copyText } from '../utils/clipboard'
 
 const route = useRoute()
 const def = routeByName(route.name)
+const article = contentFor(def.name)
 const store = useLutStore()
 
 function routeBaseline(): ShareState {
@@ -97,6 +100,8 @@ async function share(): Promise<void> {
       </section>
     </template>
   </WorkbenchLayout>
+
+  <RouteArticle :sections="article" />
 
   <footer class="border-t border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-400">
     <nav aria-label="Generators" class="flex flex-wrap gap-x-4 gap-y-1">

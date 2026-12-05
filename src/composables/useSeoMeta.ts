@@ -34,6 +34,9 @@ export function applySeoMeta(def: RouteDef): void {
   upsertMeta('property', 'og:title', def.title)
   upsertMeta('property', 'og:description', def.description)
   upsertMeta('property', 'og:url', url)
-  upsertMeta('name', 'twitter:card', 'summary')
+  upsertMeta('property', 'og:image', `${siteUrl()}/og-image.png`)
+  upsertMeta('name', 'twitter:card', 'summary_large_image')
   upsertCanonical(url)
+  // 404.html ships noindex; drop it once the app has routed the visitor to a real page.
+  document.head.querySelector('meta[name="robots"][content="noindex"]')?.remove()
 }

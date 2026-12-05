@@ -165,7 +165,14 @@ Each page mounts the same workbench with its own preset, default export tab and 
 
 `/verilog-rom-generator` and `/q-format-quantizer` redirect to the matching pages above.
 
-At build time `build/seoPages.ts` writes a static `route/index.html` for each page. It contains that page's `<title>`, description, canonical URL and Open Graph tags, plus a crawlable H1 and intro that Vue replaces when it mounts. The plugin also writes `404.html`, `robots.txt` and `sitemap.xml`. Canonical URLs use the trailing-slash form (`/route/`) that static hosts serve.
+At build time `build/seoPages.ts` writes a static `route/index.html` for each page so crawlers and link previews get the right content without running JavaScript. Each page contains:
+
+- its own `<title>`, meta description and canonical URL, in the trailing-slash form (`/route/`) that static hosts serve
+- Open Graph and Twitter tags, with a 1200×630 preview image (`public/og-image.png`) for LinkedIn, Slack and X
+- a schema.org `WebApplication` JSON-LD block (free, developer tool)
+- the page's H1, intro and an explanatory article: how to load the file in Vivado or Quartus, DDS basics, what Qm.n means. Vue replaces this static markup when it mounts, and the same article (from `src/routes/content.ts`) is shown below the workbench.
+
+The plugin also writes a `noindex` `404.html`, a `_redirects` file with permanent (301) redirects for the alias slugs, `robots.txt` and `sitemap.xml`.
 
 ## Architecture
 
@@ -184,7 +191,7 @@ src/
   components/          controls/, charts/ (uPlot), analytics/, output/, layout/, ui/
   routes/registry.ts   SEO routes (also imported by the build plugin)
   router/, views/      vue-router, WorkbenchView (state resolution + sync)
-build/seoPages.ts      per-route static HTML, sitemap, robots, 404
+build/seoPages.ts      per-route static HTML + JSON-LD, sitemap, robots, 404, alias redirects
 tests/                 Vitest suites for the engine, codec and build plugin
 docs/FORMAT_SPECS.md   the hardware-format contract
 ```
@@ -242,13 +249,12 @@ The site is hosted on **Netlify** (free plan) and redeploys on every push to `ma
 | `VITE_SITE_URL` | `https://fpga-lut-studio.netlify.app`: used for canonical URLs, `og:url` and `sitemap.xml` (see `.env.example`) |
 | `NODE_VERSION` | `22` |
 
-`public/_redirects` provides the SPA fallback. Netlify serves real files before applying that rule, so each landing page keeps its own static HTML. To move to another static host, use `404.html` as the fallback. Before moving to Cloudflare Pages, check how it treats `_redirects` rewrites for paths that have a real file; dropping `_redirects` and relying on `404.html` is the safe option there.
+Every page has a real HTML file, so no SPA catch-all rule is needed. Unknown URLs get `404.html` with a genuine 404 status, and the app then sends the visitor to the home page. The generated `_redirects` only holds the alias 301s, which Netlify and Cloudflare Pages both understand. On other static hosts, recreate those two redirects in the host's own config.
 
 ## Limitations & roadmap
 
 - VHDL ROM export (the exporter registry makes it a single new file).
 - Moving the pipeline into a Web Worker for very large tables while typing.
-- An `og:image` social preview card.
 - A CI workflow (typecheck, tests, build) and a pinned Node version in the repo.
 - Depth is limited to powers of two except for CSV; the FFT zero-pads other lengths.
 
